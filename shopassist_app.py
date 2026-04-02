@@ -3,8 +3,6 @@
 # Week 16 -- Deploying & Monitoring Agentic AI Systems
 # =============================================================
 
-import subprocess, sys
-
 import os
 import time
 import json
@@ -75,28 +73,6 @@ def get_order_status(order_id: str) -> str:
         return result
     return "Order ID '" + order_id + "' not found. Please verify the order ID."
 
-@tool
-def get_shipping_info(order_id: str) -> str:
-    """
-    Get shipping and tracking details for a customer order.
-
-    Args:
-        order_id: The unique order identifier (e.g., ORD001)
-    Returns:
-        Human-readable string describing shipment carrier, tracking number, and expected delivery.
-    """
-    # Matches the same orders as get_order_status
-    mock_shipping = {
-        "ORD001": "Carrier: DHL, Tracking No: DHL123456789, Status: Out for delivery, expected by end of day tomorrow.",
-        "ORD002": "Carrier: FedEx, Tracking No: FX987654321, Status: Processing at warehouse, payment confirmed.",
-        "ORD003": "Carrier: BlueDart, Tracking No: BD456789123, Status: Delivered on 20th March 2026 at 2:34 PM.",
-        "ORD004": "Order was cancelled, no shipment scheduled. Refund initiated (Rs 2,340).",
-        "ORD005": "Return initiated, pickup scheduled for 25th March 2026.",
-    }
-    return mock_shipping.get(
-        order_id.strip().upper(),
-        f"Shipping info for order ID '{order_id}' not found. Please verify your order ID."
-    )
 
 @tool
 def get_product_info(product_name: str) -> str:
@@ -127,7 +103,6 @@ SYSTEM_PROMPT = (
     "- Help customers track orders using the get_order_status tool\n"
     "- Provide product information using the get_product_info tool\n"
     "- Answer general queries about shipping, returns, and warranties\n\n"
-    "- Provide product shipping including tracking number information using the get_shipping_info tool\n"
     "Your boundaries:\n"
     "- Do not discuss topics unrelated to ShopEasy products and orders\n"
     "- If you cannot help, direct the customer to call 1800-SHOPEASY\n"
@@ -135,18 +110,17 @@ SYSTEM_PROMPT = (
     "- Be concise, professional, and empathetic"
 )
 
-OPENAI_API_KEY = os.getenv('OPENAI_API_KEY', '')
 llm = ChatOpenAI(
     model="gpt-4o-mini",
     temperature=0,
-    api_key=OPENAI_API_KEY,
+    api_key=os.getenv("OPENAI_API_KEY"),
 )
 
 memory = MemorySaver()
 
 agent = create_react_agent(
     model=llm,
-    tools=[get_order_status, get_product_info, get_shipping_info],
+    tools=[get_order_status, get_product_info],
     checkpointer=memory,
     prompt=SYSTEM_PROMPT,
 )

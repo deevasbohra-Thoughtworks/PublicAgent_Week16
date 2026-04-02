@@ -135,7 +135,7 @@ SYSTEM_PROMPT = (
     "- Be concise, professional, and empathetic"
 )
 
-OPENAI_API_KEY = "AIzaSyCI4A3XVYqjy1s_-hDJi3jEJLQn13DD7vc"
+OPENAI_API_KEY = os.getenv('OPENAI_API_KEY', '')
 llm = ChatOpenAI(
     model="gpt-4o-mini",
     temperature=0,
